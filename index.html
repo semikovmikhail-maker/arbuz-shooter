@@ -2,6 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Арбузный Апокалипсис</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Segoe UI",Arial,sans-serif;user-select:none;cursor:default}
@@ -61,6 +63,35 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block}
 .opt{margin-top:18px;font-size:15px;display:flex;gap:26px;align-items:center}
 .opt input{vertical-align:middle}
 #over,#pause{display:none}
+#touch{position:fixed;inset:0;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.touch.playing #touch{display:block}
+#joyZone{position:absolute;left:0;top:25%;bottom:0;width:45%}
+#lookZone{position:absolute;right:0;top:0;bottom:0;width:55%}
+#joy{position:absolute;width:130px;height:130px;margin:-65px;border-radius:50%;border:2px solid #4dffc655;background:radial-gradient(#0b0f0dcc,#050707aa);box-shadow:0 0 18px #000;left:120px;top:calc(100% - 130px);opacity:.55;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:radial-gradient(#4dffc6,#1d7f63);box-shadow:0 0 14px #4dffc6aa}
+.tb{position:absolute;border-radius:50%;border:1px solid #2d3632;background:radial-gradient(#141a17ee,#050707ee);color:#4dffc6;font:700 12px Consolas,monospace;letter-spacing:1px;box-shadow:inset 0 0 14px #000,0 4px 14px #000a;display:flex;align-items:center;justify-content:center;text-align:center;touch-action:none;padding:0}
+.tb.on,.tb:active{border-color:#4dffc6;box-shadow:inset 0 0 14px #000,0 0 14px #4dffc677}
+#tFire{width:92px;height:92px;right:calc(30px + env(safe-area-inset-right));bottom:40px;color:#ff4a3a;border-color:#ff4a3a88;font-size:14px}
+#tAim{width:62px;height:62px;right:calc(140px + env(safe-area-inset-right));bottom:36px}
+#tJump{width:58px;height:58px;right:calc(40px + env(safe-area-inset-right));bottom:150px}
+#tRel{width:54px;height:54px;right:calc(130px + env(safe-area-inset-right));bottom:120px}
+#tSw{width:54px;height:54px;right:calc(210px + env(safe-area-inset-right));bottom:30px}
+#tLight{width:44px;height:44px;right:calc(118px + env(safe-area-inset-right));bottom:190px;font-size:11px}
+#tCam{width:44px;height:44px;right:calc(60px + env(safe-area-inset-right));bottom:222px;font-size:11px}
+#tPause{width:44px;height:44px;left:calc(12px + env(safe-area-inset-left));top:12px;border-radius:8px}
+#rot{position:fixed;inset:0;display:none;z-index:50;background:#000e;color:#4dffc6;font:700 20px Consolas,monospace;align-items:center;justify-content:center;text-align:center;padding:30px}
+@media (orientation:portrait){body.touch #rot{display:flex}}
+body.touch #hpbox{left:auto;right:auto;bottom:auto;top:62px;left:calc(10px + env(safe-area-inset-left));transform:scale(.62);transform-origin:top left}
+body.touch #nervebox{bottom:auto;top:150px;left:calc(10px + env(safe-area-inset-left));transform:scale(.62);transform-origin:top left}
+body.touch #ammo{bottom:auto;top:62px;right:calc(10px + env(safe-area-inset-right));transform:scale(.62);transform-origin:top right}
+body.touch #slots,body.touch .ctrl.kb,body.touch #sensL{display:none}
+body.touch #top{top:8px;transform:translateX(-50%) scale(.75);transform-origin:top center}
+body.touch #feed{top:150px;font-size:12px}
+body.touch #bco{font-size:10px;top:8px;right:12px}
+body.touch #msg{font-size:30px}
+.ctrl.mob{display:none}body.touch .ctrl.mob{display:block}
+@media (max-width:900px),(max-height:500px){.title{font-size:46px}.sub{margin:8px 0 14px;font-size:15px}.btn{font-size:26px;padding:8px 40px}.ctrl{font-size:12px;margin-top:12px}.opt{margin-top:10px;font-size:13px;gap:14px;flex-wrap:wrap;justify-content:center}}
+
 #bco{position:fixed;top:14px;right:18px;font-family:Consolas,'Courier New',monospace;color:#f2f2f2;text-align:right;font-size:15px;line-height:1.4;text-shadow:0 0 2px #000,0 0 6px #000;pointer-events:none;display:none;letter-spacing:1px;opacity:.92}
 #bcrec{color:#ff3b3b;font-weight:bold}
 </style>
@@ -83,16 +114,21 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block}
   <div id="slots"><div>1 ПИСТ</div><div>2 ДРОБ</div><div>3 АВТ</div><div>4 СНАЙП</div></div>
   <div id="ammo" class="panel"><div class="plabel" id="wname"></div><div class="row"><div class="seg big" id="amag"></div><div class="unit">/</div><div class="seg small" id="ares"></div></div><div class="pbar"><div id="afill"></div></div></div>
 </div>
+<div id="touch"><div id="joyZone"></div><div id="lookZone"></div><div id="joy"><div id="knob"></div></div>
+<button class="tb" id="tFire">ОГОНЬ</button><button class="tb" id="tAim">ПРИЦЕЛ</button><button class="tb" id="tJump">ПРЫЖОК</button>
+<button class="tb" id="tRel">R</button><button class="tb" id="tSw">ОРУЖ</button><button class="tb" id="tLight">СВЕТ</button><button class="tb" id="tCam">КАМ</button><button class="tb" id="tPause">II</button></div>
+<div id="rot">Поверни телефон горизонтально 📱↻</div>
 <div class="ov" id="menu">
   <div class="title">АРБУЗНЫЙ<br>АПОКАЛИПСИС</div>
   <div class="sub">Заброшка. Ночь. Они уже здесь.</div>
   <button class="btn" id="play">ИГРАТЬ</button>
   <div class="opt">
-    <label>Чувствительность мыши <input type="range" id="sens" min="0.5" max="3" step="0.1" value="1.2"></label>
+    <label id="sensL2">Чувствительность <input type="range" id="sens" min="0.5" max="3" step="0.1" value="1.2"></label>
     <label><input type="checkbox" id="bcam" checked> Бодикамера</label>
     <label>Качество <select id="qual"><option value="0.6">Низкое</option><option value="0.85" selected>Среднее</option><option value="1">Высокое</option></select></label>
   </div>
-  <div class="ctrl">
+  <div class="ctrl mob">📱 Левый палец — ходить (до упора = бег), правый — смотреть.<br>ОГОНЬ можно держать и вести пальцем. Играй в горизонтальном положении.</div>
+  <div class="ctrl kb">
     <b>W</b><b>A</b><b>S</b><b>D</b> ходить &nbsp; <b>Shift</b> бег &nbsp; <b>Пробел</b> прыжок &nbsp; <b>ЛКМ</b> стрелять &nbsp; <b>ПКМ</b> прицел<br>
     <b>R</b> перезарядка &nbsp; <b>1</b>-<b>4</b> / колесо — оружие &nbsp; <b>F</b> фонарик &nbsp; <b>V</b> вид от 3-го лица &nbsp; <b>B</b> бодикамера &nbsp; <b>L</b> лазер &nbsp; <b>Esc</b> пауза
   </div>
@@ -1055,9 +1091,10 @@ function switchW(i){if(i===P.w||i<0||i>3||!P.alive)return;P.w=i;P.relT=0;P.swT=.
 function updatePlayer(dt){
  if(!P.alive){if(P.rag){stepRag(P.rag,dt,false);ragBleed(P.rag,dt,null);}return;}
  const ox=P.x,oz=P.z,ob=Math.floor(P.bob/PI);
- const sprint=keys.ShiftLeft&&!P.adsOn;let mx=0,mz=0;if(keys.KeyW)mz-=1;if(keys.KeyS)mz+=1;if(keys.KeyA)mx-=1;if(keys.KeyD)mx+=1;
- const l=Math.hypot(mx,mz);const speed=(sprint?6.4:4)*(1-P.ads*.45)*(1+nerve()*.12);
- if(l>0){mx/=l;mz/=l;const cy=Math.cos(P.yaw),sy=Math.sin(P.yaw);P.x+=(mx*cy+mz*sy)*speed*dt;P.z+=(-mx*sy+mz*cy)*speed*dt;}
+ let mx=0,mz=0;if(keys.KeyW)mz-=1;if(keys.KeyS)mz+=1;if(keys.KeyA)mx-=1;if(keys.KeyD)mx+=1;
+ const jm=TOUCH.joy?Math.hypot(TOUCH.joy[0],TOUCH.joy[1]):0;if(jm>.12){mx+=TOUCH.joy[0];mz+=TOUCH.joy[1];}
+ const sprint=(keys.ShiftLeft||jm>.93)&&!P.adsOn;const l=Math.hypot(mx,mz);const speed=(sprint?6.4:4)*(1-P.ads*.45)*(1+nerve()*.12);
+ if(l>0){const k=l>1?1/l:1;mx*=k;mz*=k;const cy=Math.cos(P.yaw),sy=Math.sin(P.yaw);P.x+=(mx*cy+mz*sy)*speed*dt;P.z+=(-mx*sy+mz*cy)*speed*dt;}
  P.moveAmt=lerp(P.moveAmt,l>0?(sprint?1.4:1):0,dt*8);
  if(keys.Space&&P.onGround){P.vy=5.6;P.onGround=false;}
  P.vy-=17*dt;P.y+=P.vy*dt;const g=collide(P,.33,P.y,1.75);if(P.y<=g){if(!P.onGround&&P.vy<-4)sfx('step',null,1.4);P.y=g;P.vy=0;P.onGround=true;}else P.onGround=false;
@@ -1296,13 +1333,48 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(state!=='play')return;
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('mousemove',e=>{if(state!=='play'||document.pointerLockElement!==cv)return;const W=WEAPONS[P.w];const k=sens*.0021*(P.ads>.5?(W.scope?.22:.65):1);
  P.yaw-=e.movementX*k;P.pitch=clamp(P.pitch-e.movementY*k,-1.5,1.5);mouseDX+=e.movementX;mouseDY+=e.movementY;});
-addEventListener('mousedown',e=>{if(state!=='play')return;if(document.pointerLockElement!==cv){cv.requestPointerLock();return;}if(e.button===0){mouseDown=true;}if(e.button===2)rmb=true;});
+addEventListener('mousedown',e=>{if(state!=='play'||IS_TOUCH)return;if(document.pointerLockElement!==cv){lockPtr();return;}if(e.button===0){mouseDown=true;}if(e.button===2)rmb=true;});
 addEventListener('mouseup',e=>{if(e.button===0){mouseDown=false;P.trig=false;}if(e.button===2)rmb=false;});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(state!=='play')return;switchW((P.w+(e.deltaY>0?1:3))%4);});
-document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==cv&&state==='play'&&P.alive){state='pause';$('pause').style.display='flex';mouseDown=false;rmb=false;}});
+document.addEventListener('pointerlockchange',()=>{if(!IS_TOUCH&&document.pointerLockElement!==cv&&state==='play'&&P.alive){state='pause';$('pause').style.display='flex';mouseDown=false;rmb=false;}});
+function lockPtr(){try{const r=cv.requestPointerLock&&cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
 function startPlay(){initAudio();if(AC&&AC.state==='suspended')AC.resume();RES=+$('qual').value;sens=+$('sens').value;bodycam=$('bcam').checked;$('bco').style.display=bodycam?'block':'none';resize();
- $('menu').style.display='none';$('over').style.display='none';$('pause').style.display='none';$('hud').style.display='block';state='play';cv.requestPointerLock();}
+ $('menu').style.display='none';$('over').style.display='none';$('pause').style.display='none';$('hud').style.display='block';state='play';document.body.classList.add('playing');
+ if(IS_TOUCH){try{const de=document.documentElement;(de.requestFullscreen||de.webkitRequestFullscreen||(()=>{})).call(de);}catch(e){}try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}else lockPtr();}
+
+// ================= TOUCH CONTROLS =================
+const IS_TOUCH=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+const TOUCH={joy:null};
+if(IS_TOUCH){document.body.classList.add('touch');$('qual').value='0.6';
+ const joy=$('joy'),knob=$('knob');let jid=null,jo=[0,0];const R=60;
+ const look=new Map();
+ const lookMove=(e)=>{const o=look.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];o[0]=e.clientX;o[1]=e.clientY;
+  if(state!=='play')return;const W=WEAPONS[P.w];const k=sens*.0042*(P.ads>.5?(W.scope?.22:.6):1);P.yaw-=dx*k;P.pitch=clamp(P.pitch-dy*k,-1.5,1.5);mouseDX+=dx*1.5;mouseDY+=dy*1.5;};
+ const z=$('joyZone');
+ z.addEventListener('pointerdown',e=>{e.preventDefault();jid=e.pointerId;jo=[e.clientX,e.clientY];joy.style.left=e.clientX+'px';joy.style.top=e.clientY+'px';joy.style.opacity=.9;knob.style.transform='';TOUCH.joy=[0,0];z.setPointerCapture(e.pointerId);});
+ z.addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;let dx=e.clientX-jo[0],dy=e.clientY-jo[1];const l=Math.hypot(dx,dy);if(l>R){dx*=R/l;dy*=R/l;}
+  knob.style.transform=`translate(${dx}px,${dy}px)`;TOUCH.joy=[dx/R,dy/R];});
+ const jEnd=e=>{if(e.pointerId!==jid)return;jid=null;TOUCH.joy=null;knob.style.transform='';joy.style.opacity=.55;joy.style.left='120px';joy.style.top='calc(100% - 130px)';};
+ z.addEventListener('pointerup',jEnd);z.addEventListener('pointercancel',jEnd);
+ const lz=$('lookZone');
+ lz.addEventListener('pointerdown',e=>{e.preventDefault();look.set(e.pointerId,[e.clientX,e.clientY]);lz.setPointerCapture(e.pointerId);});
+ lz.addEventListener('pointermove',lookMove);
+ const lEnd=e=>look.delete(e.pointerId);lz.addEventListener('pointerup',lEnd);lz.addEventListener('pointercancel',lEnd);
+ const btn=(id,down,up,drag)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();b.classList.add('on');if(drag){look.set(e.pointerId,[e.clientX,e.clientY]);}b.setPointerCapture(e.pointerId);down&&down();});
+  if(drag)b.addEventListener('pointermove',lookMove);
+  const end=e=>{b.classList.remove('on');look.delete(e.pointerId);up&&up();};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);};
+ btn('tFire',()=>{if(state==='play')mouseDown=true;},()=>{mouseDown=false;P.trig=false;},true);
+ btn('tAim',()=>{rmb=!rmb;$('tAim').style.color=rmb?'#ffcf3a':'';});
+ btn('tJump',()=>{keys.Space=true;},()=>{keys.Space=false;});
+ btn('tRel',()=>{if(state==='play')startReload();});
+ btn('tSw',()=>{if(state==='play'){switchW((P.w+1)%4);rmb=false;$('tAim').style.color='';}});
+ btn('tLight',()=>{P.light=!P.light;sfx('click');});
+ btn('tCam',()=>{bodycam=!bodycam;camS.init=false;$('bco').style.display=bodycam?'block':'none';});
+ btn('tPause',()=>{if(state==='play'){state='pause';$('pause').style.display='flex';mouseDown=false;rmb=false;}});
+ document.addEventListener('touchmove',e=>{if(state==='play')e.preventDefault();},{passive:false});
+ document.addEventListener('gesturestart',e=>e.preventDefault());
+}
 $('play').onclick=()=>{resetGame();startPlay();};
 $('again').onclick=()=>{resetGame();startPlay();};
 $('resume').onclick=()=>{startPlay();};
